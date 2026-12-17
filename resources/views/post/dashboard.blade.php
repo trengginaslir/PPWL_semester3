@@ -9,6 +9,61 @@
         Dashboard Admin
     </h1>
 
+    @if (session('success'))
+        <div class="bg-green-100 text-green-700 p-3 rounded mb-4">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+
+        {{-- Widget Status Cache --}}
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-lg font-bold mb-4">Status Cache</h2>
+
+            @foreach ($cacheStatus as $key => $tersimpan)
+                <div class="flex justify-between border-b py-2">
+                    <span class="text-sm">{{ $key }}</span>
+                    <span class="text-sm font-semibold {{ $tersimpan ? 'text-green-600' : 'text-gray-400' }}">
+                        {{ $tersimpan ? 'Tersimpan' : 'Kosong' }}
+                    </span>
+                </div>
+            @endforeach
+
+            @if (auth()->user()->role === 'admin')
+            <form method="POST" action="{{ route('post.cache.clear') }}" class="mt-4">
+                @csrf
+                <button type="submit"
+                        class="bg-red-600 text-white px-4 py-2 rounded-md text-sm hover:bg-red-700">
+                    Bersihkan Cache
+                </button>
+            </form>
+            @endif
+        </div>
+
+        {{-- Widget Queue --}}
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-lg font-bold mb-4">Status Queue</h2>
+
+            <div class="grid grid-cols-2 gap-4">
+                <x-stat-card
+                    label="Job Pending"
+                    :value="$pendingJobs"
+                    color="text-orange-600"
+                />
+
+                <x-stat-card
+                    label="Job Failed"
+                    :value="$failedJobs"
+                    color="text-red-600"
+                />
+            </div>
+
+            <p class="text-sm text-gray-500 mt-4">Muat ulang halaman untuk memperbarui angka.</p>
+        </div>
+
+    </div>
+
     {{-- Statistik --}}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
 
@@ -37,7 +92,7 @@
 
     </div>
 
-    {{-- Statistik Status Project --}}
+    {{-- Statistik Status Project dan Pesan --}}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
 
         <x-stat-card
@@ -50,6 +105,18 @@
             label="Draft"
             :value="$totalDraft"
             color="text-red-600"
+        />
+
+        <x-stat-card
+            label="Messages"
+            :value="$totalMessages"
+            color="text-indigo-600"
+        />
+
+        <x-stat-card
+            label="Belum Dibaca"
+            :value="$unreadMessages"
+            color="text-orange-600"
         />
 
     </div>

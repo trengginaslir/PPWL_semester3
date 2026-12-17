@@ -41,6 +41,27 @@
                     Skills
                 </a>
 
+                {{-- Menu Experiences --}}
+                <a href="{{ route('post.experiences.index') }}"
+                   class="block px-6 py-3 hover:bg-gray-700
+                   {{ request()->routeIs('post.experiences.*') ? 'bg-gray-700' : '' }}">
+                    Experiences
+                </a>
+
+                {{-- Menu Educations --}}
+                <a href="{{ route('post.educations.index') }}"
+                   class="block px-6 py-3 hover:bg-gray-700
+                   {{ request()->routeIs('post.educations.*') ? 'bg-gray-700' : '' }}">
+                    Educations
+                </a>
+
+                {{-- Menu Messages --}}
+                <a href="{{ route('post.contacts.index') }}"
+                   class="block px-6 py-3 hover:bg-gray-700
+                   {{ request()->routeIs('post.contacts.*') ? 'bg-gray-700' : '' }}">
+                    Messages
+                </a>
+
             </nav>
         </aside>
 

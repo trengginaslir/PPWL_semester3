@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Storage;
 
 class ProjectGalleryController extends Controller
 {
-    // Upload banyak gambar gallery sekaligus
     public function store(Request $request, Project $project)
     {
         $request->validate([
@@ -25,7 +24,6 @@ class ProjectGalleryController extends Controller
             'images.*.dimensions' => 'Lebar gambar gallery minimal 800 px.',
         ]);
 
-        // Batas total gambar per project (gambar lama + gambar baru)
         $sisaSlot = Project::MAX_GALLERY_IMAGES - $project->images()->count();
 
         if (count($request->file('images')) > $sisaSlot) {
@@ -47,7 +45,6 @@ class ProjectGalleryController extends Controller
         return back()->with('success', 'Gambar gallery berhasil ditambahkan.');
     }
 
-    // Ubah caption satu gambar gallery
     public function update(Request $request, Project $project, ProjectImage $image)
     {
         abort_if($image->project_id !== $project->id, 404);
@@ -63,7 +60,6 @@ class ProjectGalleryController extends Controller
         return back()->with('success', 'Caption gambar berhasil diperbarui.');
     }
 
-    // Hapus satu gambar gallery (file fisik dulu, lalu baris database)
     public function destroy(Project $project, ProjectImage $image)
     {
         abort_if($image->project_id !== $project->id, 404);

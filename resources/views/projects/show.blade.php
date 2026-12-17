@@ -4,7 +4,7 @@
 @section('header', 'Lihat Project')
 
 @section('content')
-<div class="max-w-2xl mx-auto py-8 px-4">
+<div class="max-w-4xl mx-auto py-8 px-4">
 
     <div class="bg-white p-6 rounded-lg shadow">
 
@@ -28,7 +28,7 @@
             <img
                 src="{{ asset('storage/' . $project->thumbnail) }}"
                 alt="{{ $project->title }}"
-                class="w-full max-h-72 object-cover rounded-lg mt-4"
+                class="w-full max-h-80 object-cover rounded-lg mt-4"
             >
         @endif
 
@@ -37,91 +37,75 @@
         </p>
 
         {{-- Gallery Project --}}
-        <div class="mt-8">
+        <div class="mt-10 border-t pt-6">
 
-            <h2 class="text-xl font-semibold mb-4">
-                Gallery Project
-            </h2>
+            @php
+                $jumlah = $project->images->count();
+                $persen = min(100, $jumlah / 10 * 100);
+            @endphp
+
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xl font-semibold">Gallery Project</h2>
+                <span class="text-sm text-gray-500">{{ $jumlah }} / 10 gambar</span>
+            </div>
+
+            <div class="w-full h-1.5 bg-gray-200 rounded-full mb-5">
+                <div class="h-1.5 bg-blue-600 rounded-full" style="width: {{ $persen }}%"></div>
+            </div>
 
             {{-- Upload gambar gallery (multiple) --}}
             <form action="{{ route('post.projects.images.store', $project) }}"
                   method="POST"
                   enctype="multipart/form-data"
-                  class="mb-6">
+                  class="mb-8 p-4 bg-gray-50 border border-dashed border-gray-300 rounded-lg">
                 @csrf
 
-                <input type="file" name="images[]" multiple accept="image/*"
-                       class="block w-full border rounded p-2">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <input type="file" name="images[]" multiple accept="image/*"
+                           class="flex-1 text-sm text-gray-600 file:mr-3 file:rounded file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-blue-700 hover:file:bg-blue-100">
+
+                    <button type="submit"
+                            class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-700">
+                        Upload
+                    </button>
+                </div>
 
                 @foreach ($errors->get('images') as $message)
-                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
                 @endforeach
                 @foreach ($errors->get('images.*') as $messages)
                     @foreach ($messages as $message)
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
                     @endforeach
                 @endforeach
 
-                <p class="text-sm text-gray-500 mt-1">
-                    Terpakai {{ $project->images->count() }} dari 10 gambar.
-                    Lebar gambar minimal 800 px.
+                <p class="text-xs text-gray-500 mt-2">
+                    Format JPG, PNG, atau WEBP. Lebar minimal 800 px, maksimal 4 MB per gambar.
                 </p>
-
-                <button type="submit"
-                        class="mt-2 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">
-                    Upload Gambar
-                </button>
             </form>
 
-            @if ($project->images->count() > 0)
+            @if ($jumlah > 0)
 
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
 
                     @foreach ($project->images as $image)
 
-                        <div class="bg-white rounded-lg shadow p-2">
+                        <div class="group relative bg-white border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition">
 
                             {{-- Gambar Gallery --}}
-                            <img
-                                src="{{ asset('storage/' . $image->image) }}"
-                                alt="{{ $image->caption ?: $project->title }}"
-                                class="w-full h-48 object-cover rounded"
-                            >
-
-                            {{-- Form Edit Caption --}}
-                            <form
-                                action="{{ route('post.projects.images.update', [$project, $image]) }}"
-                                method="POST"
-                                class="mt-2"
-                            >
-                                @csrf
-                                @method('PUT')
-
-                                <input
-                                    type="text"
-                                    name="caption"
-                                    value="{{ $image->caption }}"
-                                    placeholder="Tulis caption gambar"
-                                    class="w-full border rounded p-2 text-sm"
+                            <a href="{{ asset('storage/' . $image->image) }}" target="_blank">
+                                <img
+                                    src="{{ asset('storage/' . $image->image) }}"
+                                    alt="{{ $image->caption ?: $project->title }}"
+                                    class="w-full aspect-[4/3] object-cover"
                                 >
-
-                                @error('caption')
-                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                                @enderror
-
-                                <button
-                                    type="submit"
-                                    class="mt-1 w-full bg-yellow-500 text-white px-3 py-2 rounded text-sm hover:bg-yellow-600"
-                                >
-                                    Simpan Caption
-                                </button>
-                            </form>
+                            </a>
 
                             {{-- Tombol Hapus Gambar --}}
                             <form
                                 action="{{ route('post.projects.images.destroy', [$project, $image]) }}"
                                 method="POST"
-                                class="mt-2"
+                                class="absolute top-2 right-2"
                                 onsubmit="return confirm('Yakin ingin menghapus gambar ini?')"
                             >
                                 @csrf
@@ -129,11 +113,44 @@
 
                                 <button
                                     type="submit"
-                                    class="w-full bg-red-600 text-white px-3 py-2 rounded text-sm hover:bg-red-700"
+                                    title="Hapus gambar"
+                                    class="w-8 h-8 flex items-center justify-center rounded-full bg-black/60 text-white hover:bg-red-600 transition"
                                 >
-                                    Hapus Gambar
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
                                 </button>
+                            </form>
 
+                            {{-- Form Edit Caption --}}
+                            <form
+                                action="{{ route('post.projects.images.update', [$project, $image]) }}"
+                                method="POST"
+                                class="p-3"
+                            >
+                                @csrf
+                                @method('PUT')
+
+                                <div class="flex gap-2">
+                                    <input
+                                        type="text"
+                                        name="caption"
+                                        value="{{ $image->caption }}"
+                                        placeholder="Tulis caption..."
+                                        class="flex-1 min-w-0 border rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="bg-gray-800 text-white px-3 py-1.5 rounded text-sm hover:bg-gray-700"
+                                    >
+                                        Simpan
+                                    </button>
+                                </div>
+
+                                @error('caption')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
                             </form>
 
                         </div>
@@ -144,9 +161,9 @@
 
             @else
 
-                <p class="text-gray-500">
-                    Belum ada gambar Gallery.
-                </p>
+                <div class="text-center text-gray-500 py-10 border rounded-lg">
+                    Belum ada gambar gallery.
+                </div>
 
             @endif
 

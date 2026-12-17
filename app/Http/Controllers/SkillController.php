@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Skill;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 
 class SkillController extends Controller
 {
-    // Daftar skill beserta jumlah project yang memakainya
     public function index()
     {
         return view('skills.index', [
@@ -16,21 +16,43 @@ class SkillController extends Controller
         ]);
     }
 
-    // Form edit skill
-    public function edit(Skill $skill)
-    {
-        return view('skills.edit', compact('skill'));
-    }
-
-    // Simpan perubahan skill
-    public function update(Request $request, Skill $skill)
+    public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => [
                 'required',
                 'string',
                 'max:100',
-                // Nama harus unik, kecuali untuk skill yang sedang diedit
+                Rule::unique('skills', 'name'),
+            ],
+        ], [
+            'name.required' => 'Nama skill wajib diisi.',
+            'name.max'      => 'Nama skill maksimal 100 karakter.',
+            'name.unique'   => 'Nama skill sudah digunakan.',
+        ]);
+
+        Skill::create($validated);
+
+        Cache::forget('portfolio.skills');
+
+        return redirect()
+            ->route('post.skills.index')
+            ->with('success', 'Skill berhasil ditambahkan.');
+    }
+
+    public function edit(Skill $skill)
+    {
+        return view('skills.edit', compact('skill'));
+    }
+
+    public function update(Request $request, Skill $skill)
+    {
+        // 1. Validasi
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:100',
                 Rule::unique('skills', 'name')->ignore($skill->id),
             ],
         ], [
@@ -39,10 +61,26 @@ class SkillController extends Controller
             'name.unique'   => 'Nama skill sudah digunakan.',
         ]);
 
+        // 2. Simpan ke database
         $skill->update($validated);
+
+        // 3. Hapus cache lama
+        Cache::forget('portfolio.skills');
 
         return redirect()
             ->route('post.skills.index')
             ->with('success', 'Skill berhasil diperbarui.');
+    }
+
+    public function destroy(Skill $skill)
+    {
+        // Relasi di tabel project_skill ikut terhapus (cascadeOnDelete di migration).
+        $skill->delete();
+
+        Cache::forget('portfolio.skills');
+
+        return redirect()
+            ->route('post.skills.index')
+            ->with('success', 'Skill berhasil dihapus.');
     }
 }

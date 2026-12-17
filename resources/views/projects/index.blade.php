@@ -25,6 +25,29 @@
         </a>
     </div>
 
+    {{-- Search + filter status (latihan 4) --}}
+    <form method="GET" action="{{ route('post.projects.index') }}"
+        class="bg-white rounded-lg shadow p-4 mb-6 flex flex-wrap gap-3 items-center">
+
+        <input type="text" name="search" value="{{ request('search') }}"
+            placeholder="Cari project..."
+            class="border-gray-300 rounded-md shadow-sm text-sm flex-1 min-w-[200px]">
+
+        <select name="status" class="border-gray-300 rounded-md shadow-sm text-sm">
+            <option value="">Semua status</option>
+            <option value="published" @selected(request('status') === 'published')>Published</option>
+            <option value="draft" @selected(request('status') === 'draft')>Draft</option>
+        </select>
+
+        <button class="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700">Cari</button>
+
+        @if (request()->hasAny(['search', 'status']))
+            <a href="{{ route('post.projects.index') }}" class="text-sm text-gray-600 hover:underline">Reset</a>
+        @endif
+
+        <span class="text-sm text-gray-500 w-full">{{ $projects->total() }} hasil ditemukan</span>
+    </form>
+
     {{-- Daftar Project --}}
     @forelse ($projects as $project)
 
@@ -65,6 +88,12 @@
                     {{ Str::limit($project->description, 150) }}
                 </p>
 
+                @if ($project->technologies->isNotEmpty())
+                    <p class="mt-3 text-sm text-gray-600">
+                        Technologies: {{ $project->technologies->pluck('name')->join(', ') }}
+                    </p>
+                @endif
+
                 {{-- Tombol Aksi --}}
                 <div class="flex flex-wrap gap-2 mt-4">
 
@@ -91,6 +120,10 @@
         </div>
 
     @endforelse
+
+    <div class="mt-6">
+    {{ $projects->links('pagination::tailwind') }}
+    </div>
 
 </div>
 @endsection
