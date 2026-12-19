@@ -7,6 +7,16 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Video UAS
+
+- Video UAS: https://drive.google.com/drive/u/0/folders/1WqlG7edtA5-fMXepMv2WNmBkhD6f2iyu
+
+## Deployment
+
+- URL server: http://43.173.28.249:8020
+- Akun admin: admin@example.com
+- Password admin diberikan melalui eLok.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
